@@ -136,17 +136,23 @@
 .packages-intro-grid h1 { font-size: clamp(3rem, 5.7vw, 5.2rem); text-wrap: initial; }
 .packages-intro-grid p { margin-bottom: 1.4rem; }
 .packages-intro-grid img { width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; border-radius: 14px 76px 14px 14px; }
+.package-photo-credit { color: var(--muted); font-size: .8rem; margin-top: .45rem; }
+.package-photo-credit a { text-decoration: underline; }
 .package-demo-strip { background: var(--sage); border-block: 1px solid var(--line); }
 .package-demo-row { min-height: 3.8rem; display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.1rem; row-gap: .22rem; padding-block: .68rem; }
 .package-demo-row span { color: var(--muted); }
 .package-section { padding-block: clamp(2.8rem, 6vw, 5.4rem); }
 .package-section .section-heading h2 { font-size: clamp(2.25rem, 4vw, 3.7rem); }
 .package-section .section-heading > p { max-width: 28rem; }
+.package-city-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 2rem; }
+.package-city + .package-city { margin-top: 2rem; }
+.package-city > h3 { margin-bottom: .85rem; scroll-margin-top: 1rem; }
 .package-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 1.65rem); }
 .package-card { display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .package-card-header { padding: clamp(1.05rem, 3vw, 1.8rem); }
 .package-card-header .eyebrow { color: var(--green); margin-bottom: .45rem; }
 .package-card-header h3 { text-wrap: initial; }
+.package-card-header h4 { font-family: var(--serif); font-size: clamp(1.45rem, 2.1vw, 1.85rem); line-height: 1.12; }
 .package-card-header p:not(.eyebrow) { color: var(--muted); margin-top: .65rem; }
 .package-options { padding-inline: clamp(1.05rem, 3vw, 1.8rem); margin-top: auto; }
 .package-option { display: flex; flex-wrap: wrap; gap: .7rem 1.15rem; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-block: 1rem; }

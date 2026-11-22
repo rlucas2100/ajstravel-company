@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ejs from 'ejs'
 import { certificates, email, faqs, journalFilters, officialSite, services, social, starterArticle } from '../lib/content.mjs'
-import { basketPages, demoOffers, formatPounds, groupTrips, loadTestLinks, planningPackages } from '../lib/packages.mjs'
+import { basketPages, demoOffers, formatPounds, groupTrips, loadTestLinks, planningPackages, ukCities } from '../lib/packages.mjs'
 
 const project = fileURLToPath(new URL('..', import.meta.url))
 const hosted = process.argv[2] === '--ionos'
@@ -18,7 +18,7 @@ const testLinks = await loadTestLinks()
 const pages = [
   { url: '/', directory: '', view: 'home', data: { title: 'Accessible travel, at your pace', posts: [starterArticle] } },
   { url: '/experience', directory: 'experience/', view: 'experience', data: { title: 'Experience and qualifications' } },
-  { url: '/services', directory: 'services/', view: 'services', data: { title: 'Services and packages', groupTrips, planningPackages, formatPounds } },
+  { url: '/services', directory: 'services/', view: 'services', data: { title: 'Services and packages', groupTrips, planningPackages, ukCities, formatPounds } },
   ...demoOffers.map((offer) => ({
     url: `/services/demo/${offer.id}`,
     directory: `services/demo/${offer.id}/`,

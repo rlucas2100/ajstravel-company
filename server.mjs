@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import express from 'express'
 import helmet from 'helmet'
 import { certificates, email, faqs, journalFilters, services, social, starterArticle } from './lib/content.mjs'
-import { basketPages, demoOffers, formatPounds, groupTrips, loadTestLinks, planningPackages } from './lib/packages.mjs'
+import { basketPages, demoOffers, formatPounds, groupTrips, loadTestLinks, planningPackages, ukCities } from './lib/packages.mjs'
 import { authenticate, findAdmin, getPost, listPosts, openStore, revokeSession, savePost, sessionSeconds } from './lib/store.mjs'
 import { attachmentLimit, field, InputError, inspectUploads, mediaFields, moveUploads, removeFile, uploader } from './lib/uploads.mjs'
 
@@ -59,7 +59,7 @@ app.get('/', (_req, res) => {
 })
 app.get('/experience', (_req, res) => res.render('experience', { title: 'Experience and qualifications' }))
 app.get('/services', (_req, res) => {
-  res.render('services', { title: 'Services and packages', groupTrips, planningPackages, formatPounds })
+  res.render('services', { title: 'Services and packages', groupTrips, planningPackages, ukCities, formatPounds })
 })
 app.get('/services/demo/:id', async (req, res, next) => {
   const offer = demoOffers.find((item) => item.id === req.params.id)
