@@ -1,0 +1,10 @@
+<div class="certificate-list">
+  <% for (const certificate of certificates) { %>
+    <article class="certificate">
+      <p class="certificate-meta">Inclu Academy <span aria-hidden="true">·</span> <time datetime="<%= certificate.iso %>"><%= certificate.date %></time></p>
+      <h3><%= certificate.name %></h3>
+      <p><%= certificate.summary %></p>
+      <a class="text-link" href="/assets/<%= certificate.file %>.pdf" aria-label="View <%= certificate.name %> certificate (PDF)">View certificate <span>(PDF)</span></a>
+    </article>
+  <% } %>
+</div>

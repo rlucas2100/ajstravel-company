@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+<section class="inner-intro section journal-intro">
+  <div class="wrap">
+    <p class="eyebrow">AJ’s travel journal</p>
+    <h1>Notes from the road</h1>
+    <p>Accessible travel tips, photos and videos from AJ’s Travel &amp; Developmental Services.</p>
+  </div>
+</section>
+<section class="wrap section journal-section">
+  <div class="journal-toolbar">
+    <nav class="filters" aria-label="Filter journal">
+      <a href="/journal" <% if (!filter) { %>aria-current="page"<% } %>>All posts</a>
+      <% for (const [key, label] of Object.entries(filters)) { %>
+        <a href="/journal?type=<%= key %>" <% if (filter === key) { %>aria-current="page"<% } %>><%= label %></a>
+      <% } %>
+    </nav>
+    <% if (admin) { %>
+      <a class="button button-small" href="/admin/posts/new">Upload or write a post</a>
+    <% } else if (!locals.portfolioPreview) { %>
+      <a class="button button-small button-outline" href="/admin/login">Editor sign in</a>
+    <% } %>
+  </div>
+  <% if (posts.length) { %>
+    <div class="journal-grid">
+      <% for (const entry of posts) { %><%- include('partials/post-card', { entry }) %><% } %>
+    </div>
+  <% } else { %>
+    <div class="empty"><h2>No <%= filters[filter].toLowerCase() %> yet</h2><a class="text-link" href="/journal">Browse all posts</a></div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

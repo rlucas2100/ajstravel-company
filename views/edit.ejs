@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+<section class="section wrap admin-shell editor-shell">
+  <a class="text-link" href="/admin">Back to dashboard</a>
+  <h1><%= title %></h1>
+  <form class="form-panel edit-form" method="post" enctype="multipart/form-data" action="<%= post.id ? '/admin/posts/' + post.id : '/admin/posts' %>">
+    <% if (error) { %><p class="form-error" role="alert"><%= error %> Re-select any new files before saving again.</p><% } %>
+    <input type="hidden" name="revision" value="<%= form.revision ?? post.revision %>">
+    <label for="title">Post title</label>
+    <input id="title" name="title" maxlength="140" value="<%= typeof form.title === 'string' ? form.title : post.title %>" required>
+    <label for="body">Post text <span>(optional with media)</span></label>
+    <textarea id="body" name="body" rows="7" maxlength="18000"><%= typeof form.body === 'string' ? form.body : post.body %></textarea>
+    <fieldset class="media-fields">
+      <legend>Photos and videos</legend>
+      <p id="upload-help">Add up to six files per post. Photos can be JPEG, PNG or WebP (12 MB each). Videos can be MP4 or WebM (75 MB each).</p>
+      <% for (const item of post.media) { %>
+        <details class="media-slot">
+          <summary><%= item.title || (item.kind === 'image' ? 'Attached photo' : 'Attached video') %></summary>
+          <% if (item.kind === 'image') { %>
+            <img class="edit-thumbnail" src="/media/<%= item.id %>" alt="<%= item.alt %>">
+          <% } else { %>
+            <video class="edit-thumbnail" src="/media/<%= item.id %>" controls preload="none" aria-label="<%= item.title || 'Attached video' %>"></video>
+          <% } %>
+          <%- include('partials/media-fields', { key: item.id, item, isNew: false }) %>
+          <label class="checkbox"><input type="checkbox" name="remove_<%= item.id %>" value="yes" <% if (form['remove_' + item.id] === 'yes') { %>checked<% } %>> Remove this file when saving</label>
+        </details>
+      <% } %>
+      <% for (let index = 1; index <= attachmentLimit; index++) { const key = 'file_' + index; %>
+        <details class="media-slot" data-upload-slot <%= index === 1 && !post.media.length ? 'open' : '' %>>
+          <summary>Add <%= index === 1 ? 'a' : 'another' %> photo or video</summary>
+          <label for="<%= key %>">Choose a file</label>
+          <input id="<%= key %>" name="<%= key %>" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" aria-describedby="upload-help">
+          <%- include('partials/media-fields', { key, item: {}, isNew: true }) %>
+        </details>
+      <% } %>
+      <button class="button button-outline button-small" data-add-upload type="button" hidden>Add another file</button>
+    </fieldset>
+    <div class="flex flex-wrap gap-3">
+      <button class="button" name="intent" value="published" type="submit"><%= post.status === 'published' ? 'Update published post' : 'Publish post' %></button>
+      <button class="button button-outline" name="intent" value="draft" type="submit"><%= post.status === 'published' ? 'Move to drafts' : 'Save draft' %></button>
+    </div>
+    <p class="upload-status" data-upload-status role="status"></p>
+  </form>
+</section>
+<script src="/editor.js" defer></script>
+<%- include('partials/footer') %>

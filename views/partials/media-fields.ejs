@@ -1,0 +1,8 @@
+<label for="title_<%= key %>">Media title <span>(optional)</span></label>
+<input id="title_<%= key %>" name="title_<%= key %>" maxlength="120" value="<%= form['title_' + key] ?? item.title ?? '' %>">
+<label for="caption_<%= key %>">Caption <span>(optional)</span></label>
+<textarea id="caption_<%= key %>" name="caption_<%= key %>" maxlength="600" rows="2"><%= form['caption_' + key] ?? item.caption ?? '' %></textarea>
+<% if (isNew || item.kind === 'image') { %>
+  <label for="alt_<%= key %>">Image description <span>(required for photos)</span></label>
+  <input id="alt_<%= key %>" name="alt_<%= key %>" maxlength="240" value="<%= form['alt_' + key] ?? item.alt ?? '' %>" placeholder="Describe what the photo shows">
+<% } %>

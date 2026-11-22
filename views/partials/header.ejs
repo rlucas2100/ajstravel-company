@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Accessible travel planning, cultural experiences and practical travel skills with Antony Buckley.">
+  <% if (locals.portfolioPreview || locals.noIndex) { %><meta name="robots" content="noindex"><% } %>
+  <meta name="theme-color" content="#f8f6ef">
+  <title><%= title %> | AJ’s Travel &amp; Developmental Services</title>
+  <link rel="icon" href="/assets/aj-logo.webp" type="image/webp">
+  <link rel="stylesheet" href="/site.css<%= locals.assetsRevision ? '?v=' + assetsRevision : '' %>">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <% if (locals.portfolioPreview) { %>
+    <div class="portfolio-notice">
+      <p class="wrap">Portfolio preview <span aria-hidden="true">·</span> <a href="<%= officialSite %>">Visit the official site</a></p>
+    </div>
+  <% } %>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="/" aria-label="AJ’s Travel and Developmental Services home">
+        <img src="/assets/aj-logo.webp" alt="" width="550" height="370">
+        <span>AJ’s Travel <small>&amp; Developmental Services</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="/" <% if (path === '/') { %>aria-current="page"<% } %>>Home</a>
+        <a href="/services" <% if (path === '/services' || path.startsWith('/services/')) { %>aria-current="page"<% } %>>Services</a>
+        <a href="/experience" <% if (path === '/experience') { %>aria-current="page"<% } %>>Experience</a>
+        <a href="/journal" <% if (path.startsWith('/journal')) { %>aria-current="page"<% } %>>Journal</a>
+        <a class="basket-nav-link" href="/basket" aria-label="Basket, 0 items" <% if (path === '/basket' || path === '/basket/') { %>aria-current="page"<% } %>>Basket <span class="basket-count" data-basket-count aria-hidden="true">0</span></a>
+      </nav>
+      <a class="button button-small header-cta" href="/#contact">Plan your trip</a>
+    </div>
+  </header>
+  <main id="main">

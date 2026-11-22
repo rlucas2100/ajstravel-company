@@ -1,0 +1,14 @@
+<article class="post-card">
+  <a class="post-card-link" href="/journal/<%= entry.slug %>">
+    <% if (entry.cover) { %>
+      <img src="<%= entry.cover.url %>" alt="<%= entry.cover.alt %>" width="600" height="360" loading="lazy">
+    <% } else { %>
+      <div class="post-placeholder <%= entry.kind === 'video' ? 'post-placeholder-video' : '' %>" aria-hidden="true"><span><%= entry.kind === 'video' ? '▶' : 'AJ' %></span></div>
+    <% } %>
+    <div class="post-card-copy">
+      <p class="eyebrow"><%= { article: 'Article', photo: 'Photo post', video: 'Video' }[entry.kind] %></p>
+      <h3><%= entry.title %></h3>
+      <% if (entry.excerpt) { %><p><%= entry.excerpt %></p><% } %>
+    </div>
+  </a>
+</article>

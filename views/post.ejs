@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+<article class="section wrap post">
+  <a class="text-link" href="/journal">Back to the journal</a>
+  <header>
+    <p class="eyebrow"><%= { article: 'Article', photo: 'Photo post', video: 'Video' }[post.kind] %></p>
+    <h1><%= post.title %></h1>
+    <% if (post.published_at) { %>
+      <p class="post-meta">By <%= post.author %> <span aria-hidden="true">·</span> <time datetime="<%= post.published_at %>"><%= dateFormat.format(new Date(post.published_at)) %></time></p>
+    <% } %>
+  </header>
+  <% if (!post.media.length && post.cover) { %>
+    <img class="post-hero" src="<%= post.cover.url %>" alt="<%= post.cover.alt %>" width="1000" height="750">
+  <% } %>
+  <% if (post.body) { %><div class="post-body"><%= post.body %></div><% } %>
+  <% for (const item of post.media) { %>
+    <figure class="post-media">
+      <% if (item.kind === 'video') { %>
+        <video controls playsinline preload="metadata" aria-label="<%= item.title || post.title %>"><source src="<%= item.url %>" type="<%= item.content_type %>"><a href="<%= item.url %>">Download video</a></video>
+      <% } else { %>
+        <img src="<%= item.url %>" alt="<%= item.alt %>" loading="lazy">
+      <% } %>
+      <% if (item.title || item.caption) { %>
+        <figcaption><% if (item.title) { %><strong><%= item.title %></strong><% } %><% if (item.caption) { %><p><%= item.caption %></p><% } %></figcaption>
+      <% } %>
+    </figure>
+  <% } %>
+</article>
+<%- include('partials/footer') %>
