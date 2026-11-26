@@ -3,8 +3,9 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import express from 'express'
 import helmet from 'helmet'
+import { bookingCalendar, BookingInput, calendarEntry, initializeBookings, writeCalendarEntry } from './lib/bookings.mjs'
 import { certificates, email, faqs, journalFilters, services, social, starterArticle } from './lib/content.mjs'
-import { basketPages, demoOffers, formatPounds, groupTrips, loadTestLinks, planningPackages, ukCities } from './lib/packages.mjs'
+import { basketPages, demoOffers, formatPounds, groupTrips, loadTestLinks, luxuryCities, luxuryTiers, planningPackages, ukCities } from './lib/packages.mjs'
 import { authenticate, findAdmin, getPost, listPosts, openStore, revokeSession, savePost, sessionSeconds } from './lib/store.mjs'
 import { attachmentLimit, field, InputError, inspectUploads, mediaFields, moveUploads, removeFile, uploader } from './lib/uploads.mjs'
 
@@ -13,6 +14,8 @@ const production = process.env.NODE_ENV === 'production'
 const siteOrigin = process.env.SITE_ORIGIN ? new URL(process.env.SITE_ORIGIN).origin : ''
 if (production && !siteOrigin.startsWith('https://')) throw new Error('Set SITE_ORIGIN to the public HTTPS origin in production.')
 const { db, mediaDir } = openStore()
+initializeBookings(db)
+const bookingCities = luxuryCities.map(({ name }) => name)
 const upload = uploader(mediaDir)
 const cookieName = production ? '__Host-aj-admin' : 'aj-admin'
 const cookieOptions = { httpOnly: true, sameSite: 'strict', secure: production, path: '/' }
@@ -59,7 +62,7 @@ app.get('/', (_req, res) => {
 })
 app.get('/experience', (_req, res) => res.render('experience', { title: 'Experience and qualifications' }))
 app.get('/services', (_req, res) => {
-  res.render('services', { title: 'Services and packages', groupTrips, planningPackages, ukCities, formatPounds })
+  res.render('services', { title: 'Services and packages', groupTrips, luxuryCities, luxuryTiers, planningPackages, ukCities, formatPounds })
 })
 app.get('/services/demo/:id', async (req, res, next) => {
   const offer = demoOffers.find((item) => item.id === req.params.id)
@@ -147,6 +150,35 @@ app.get('/admin', (req, res) => {
   const feedback = { draft: 'Draft saved.', published: 'Post published.', unpublished: 'Post moved back to drafts.' }
   const notice = typeof req.query.saved === 'string' && Object.hasOwn(feedback, req.query.saved) ? feedback[req.query.saved] : ''
   res.render('admin', { title: 'Journal dashboard', posts: listPosts(db), notice })
+})
+
+function renderBookings(res, settings, status = 200) {
+  const calendar = bookingCalendar(db, { ...settings, cities: bookingCities, adminName: res.locals.admin.name })
+  res.status(status).render('bookings', { title: 'Tour bookings', calendar })
+}
+
+app.get('/admin/bookings', (req, res, next) => {
+  const entry = calendarEntry(db, req.query.edit)
+  if (req.query.edit !== undefined && !entry) return next()
+  renderBookings(res, {
+    date: entry?.date ?? req.query.date, entry, saved: req.query.saved,
+    confirmDelete: Boolean(entry && req.query.confirm === 'delete'),
+  })
+})
+
+app.post('/admin/bookings', (req, res, next) => {
+  const form = req.body ?? {}
+  const entry = calendarEntry(db, form.id)
+  if (form.id !== undefined && form.id !== '' && !entry) return next()
+  try {
+    const { date, saved } = writeCalendarEntry(db, entry, form, bookingCities)
+    res.redirect(303, `/admin/bookings?date=${date}&saved=${saved}#booking-agenda`)
+  } catch (error) {
+    if (!(error instanceof BookingInput)) return next(error)
+    renderBookings(res, {
+      date: entry?.date ?? form.date, entry, submission: form.intent === 'delete' ? null : form, error: error.message,
+    }, error.status)
+  }
 })
 
 function editPage(res, post, error = '', status = 200, form = {}) {

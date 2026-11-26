@@ -134,6 +134,10 @@ function editorRequest(PDO $db, string $route, ?array $editor, bool $submit): vo
         dashboardPage($editor, $posts, is_string($saved) ? ($messages[$saved] ?? '') : '');
         return;
     }
+    if ($route === 'admin/bookings') {
+        bookingRequest($db, $editor, $submit);
+        return;
+    }
     if (preg_match('#^admin/posts/(new|[a-f0-9]{32})$#D', $route, $match)) {
         $post = $match[1] === 'new' ? null : postById($db, $match[1]);
         if ($post === false) {
@@ -158,6 +162,54 @@ function editorRequest(PDO $db, string $route, ?array $editor, bool $submit): vo
         return;
     }
     problem('Page not found', 'The page you’re looking for could not be found.', 404);
+}
+
+function bookingRequest(PDO $db, array $editor, bool $submit): void
+{
+    if ($submit) {
+        if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 12 * 1024) {
+            problem('Request is too large', 'Reduce the amount of data submitted and try again.', 413);
+            return;
+        }
+        try {
+            validateCsrf();
+        } catch (JournalInput $issue) {
+            problem('Request blocked', $issue->getMessage(), 403);
+            return;
+        }
+    }
+
+    require __DIR__ . '/_app/bookings.php';
+    require __DIR__ . '/_app/booking-view.php';
+    initializeBookings($db);
+    $cities = bookingCities();
+    $id = $submit ? ($_POST['id'] ?? '') : ($_GET['edit'] ?? '');
+    $entry = calendarEntry($db, $id);
+    if ($id !== '' && !$entry) {
+        problem('Calendar entry not found', 'This entry is unavailable. Open the calendar again to see the current schedule.', 404);
+        return;
+    }
+
+    $error = '';
+    $submission = null;
+    $date = $_GET['date'] ?? null;
+    if ($submit) {
+        $date = $_POST['date'] ?? null;
+        try {
+            $result = writeCalendarEntry($db, $entry, $_POST, $cities);
+            redirectTo('admin/bookings/?date=' . $result['date'] . '&saved=' . $result['saved'] . '#booking-agenda');
+        } catch (BookingInput $issue) {
+            http_response_code($issue->status);
+            $error = $issue->getMessage();
+            $submission = ($_POST['intent'] ?? null) === 'delete' ? null : $_POST;
+        }
+    }
+
+    bookingView(bookingCalendar(
+        $db, $cities, $editor['name'], $entry['date'] ?? $date, $entry, $submission, $error,
+        saved: $submit ? null : ($_GET['saved'] ?? null),
+        confirmDelete: !$submit && $entry !== null && ($_GET['confirm'] ?? null) === 'delete',
+    ));
 }
 
 try {

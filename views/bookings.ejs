@@ -1,0 +1,180 @@
+<%- include('partials/header') %>
+<%
+  const { adminName, date, dateLabel, monthLabel, today, previousDate, nextDate, weeks, entries, entry, confirmDelete, form, error, notice, cities } = calendar
+  const route = '/admin/bookings'
+  const dayUrl = route + '?date=' + date
+  const editUrl = dayUrl + '&edit=' + (entry?.id ?? '')
+  const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+  const kinds = { booking: 'Booked', available: 'Available', unavailable: 'Unavailable' }
+  const kindKeys = Object.keys(kinds)
+  const entryName = (item) => item.client_name || item.label || (item.kind === 'available' ? 'Available slot' : 'Blocked time')
+%>
+<section class="section wrap admin-shell booking-shell">
+  <a class="text-link" href="/admin">Back to dashboard</a>
+  <header class="section-heading booking-heading">
+    <div>
+      <p class="eyebrow">Signed in as <%= adminName %></p>
+      <h1>Tour calendar</h1>
+      <p>Manage private tours and availability. All times are UK local time.</p>
+    </div>
+    <a class="button" href="<%= entry ? dayUrl : '' %>#booking-form">Add calendar entry</a>
+  </header>
+
+  <section class="booking-panel" aria-labelledby="booking-month" <%= error || entry ? 'hidden' : '' %>>
+    <div class="booking-month-heading">
+      <h2 id="booking-month" tabindex="-1"><%= monthLabel %></h2>
+      <nav class="booking-month-nav" aria-label="Calendar months">
+        <% if (previousDate) { %><a class="button button-small button-outline" href="<%= route + '?date=' + previousDate %>#booking-month">Previous month</a><% } %>
+        <% if (nextDate) { %><a class="button button-small button-outline" href="<%= route + '?date=' + nextDate %>#booking-month">Next month</a><% } %>
+        <a class="button button-small button-outline" href="<%= route + '?date=' + today %>#booking-agenda">Today</a>
+      </nav>
+    </div>
+    <div class="booking-date-tools">
+      <form method="get" action="<%= route %>#booking-agenda" class="booking-date-jump">
+        <label for="booking-jump-date">Go to date</label>
+        <input id="booking-jump-date" name="date" type="date" value="<%= date %>" required>
+        <button class="button button-small button-outline" type="submit">Go</button>
+      </form>
+      <a class="text-link" href="#booking-agenda">Skip to day’s schedule</a>
+    </div>
+    <ul class="booking-key" role="list" aria-label="Calendar key">
+      <% for (const kind of kindKeys) { %>
+        <li><span class="booking-status booking-status-<%= kind %>" aria-hidden="true"><%= kinds[kind][0] %></span> <%= kinds[kind] %></li>
+      <% } %>
+    </ul>
+    <table class="booking-calendar" aria-labelledby="booking-month">
+      <thead><tr>
+        <% for (const weekday of weekdays) { %>
+          <th scope="col"><span aria-hidden="true"><%= weekday.slice(0, 3) %></span><span class="sr-only"><%= weekday %></span></th>
+        <% } %>
+      </tr></thead>
+      <tbody>
+        <% for (const week of weeks) { %>
+          <tr>
+            <% for (const day of week) { %>
+              <td>
+                <% if (day) { %>
+                  <a class="booking-day" href="<%= route + '?date=' + day.date %>#booking-agenda" <% if (day.date === date) { %>aria-current="date"<% } %> <%= day.date === today ? 'data-today' : '' %>>
+                    <span aria-hidden="true"><%= day.number %></span>
+                    <span class="sr-only"><%= day.label %><%= day.date === today ? ', today' : '' %><% for (const kind of kindKeys) { if (day.counts[kind]) { %>, <%= day.counts[kind] %> <%= kinds[kind].toLowerCase() %><% } } %></span>
+                    <span class="booking-day-status" aria-hidden="true">
+                      <% for (const kind of kindKeys) { if (day.counts[kind]) { %><span class="booking-status booking-status-<%= kind %>"><%= kinds[kind][0] %></span><% } } %>
+                    </span>
+                  </a>
+                <% } %>
+              </td>
+            <% } %>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="booking-detail-grid">
+    <section class="booking-panel booking-agenda" id="booking-agenda" tabindex="-1" aria-labelledby="booking-agenda-title">
+      <h2 id="booking-agenda-title"><time datetime="<%= date %>"><%= dateLabel %></time></h2>
+      <% if (notice) { %><p class="form-notice" role="status"><%= notice %></p><% } %>
+      <% if (error || entry) { %><p><a class="text-link" href="<%= dayUrl %>#booking-month">Back to month view</a></p><% } %>
+      <% if (!entries.length) { %><p>No bookings or availability recorded for this day.</p><% } %>
+      <ul class="booking-agenda-list" role="list">
+        <% for (const item of entries) { %>
+          <li class="booking-entry <%= 'booking-period-' + item.period %>">
+            <div class="booking-entry-meta">
+              <span class="booking-period"><%= item.periodLabel %></span>
+              <span class="booking-status booking-status-<%= item.kind %>"><%= item.kindLabel %></span>
+            </div>
+            <p class="booking-entry-time"><%= item.timeLabel %></p>
+            <h3><%= entryName(item) %></h3>
+            <% if (item.city) { %><p><%= item.city %><% if (item.kind === 'booking') { %> · <%= item.party_size %> <%= Number(item.party_size) === 1 ? 'guest' : 'guests' %><% } %></p><% } %>
+            <a class="text-link booking-entry-edit" href="<%= dayUrl + '&edit=' + item.id %>#booking-form" aria-label="Edit entry for <%= entryName(item) %>, <%= item.timeLabel %>">Edit entry</a>
+          </li>
+        <% } %>
+      </ul>
+    </section>
+
+    <section class="form-panel booking-panel booking-form" id="booking-form" tabindex="-1" aria-labelledby="booking-form-title">
+      <% if (confirmDelete && entry) { %>
+        <h2 id="booking-form-title">Delete calendar entry</h2>
+        <p>Remove <strong><%= entryName(entry) %></strong> from <%= dateLabel %> at <%= entry.timeLabel %>?</p>
+        <form method="post" action="<%= route %>#booking-form">
+          <% if (error) { %><p class="form-error" role="alert"><%= error %></p><% } %>
+          <input type="hidden" name="intent" value="delete">
+          <input type="hidden" name="id" value="<%= entry.id %>">
+          <input type="hidden" name="revision" value="<%= entry.revision %>">
+          <input type="hidden" name="date" value="<%= date %>">
+          <div class="booking-actions">
+            <button type="submit" class="button booking-delete">Delete entry</button>
+            <a class="text-link" href="<%= editUrl %>#booking-form">Keep entry</a>
+          </div>
+        </form>
+      <% } else { %>
+        <h2 id="booking-form-title"><%= entry ? 'Edit calendar entry' : 'New calendar entry' %></h2>
+        <form method="post" action="<%= route %>#booking-form">
+          <% if (error) { %><p class="form-error" role="alert"><%= error %></p><% } %>
+          <input type="hidden" name="intent" value="save">
+          <input type="hidden" name="id" value="<%= form.id %>">
+          <input type="hidden" name="revision" value="<%= form.revision %>">
+          <fieldset class="booking-kind" aria-describedby="booking-kind-help">
+            <legend>Entry type</legend>
+            <p id="booking-kind-help">To reserve an available slot for a client, edit it and choose Client booking.</p>
+            <div class="booking-kind-options">
+              <% for (const kind of kindKeys) { %>
+                <label><input type="radio" name="kind" value="<%= kind %>" <%= form.kind === kind ? 'checked' : '' %> required> <%= kind === 'booking' ? 'Client booking' : kinds[kind] %></label>
+              <% } %>
+            </div>
+          </fieldset>
+          <div class="booking-form-fields">
+            <div>
+              <label for="booking-date">Date</label>
+              <input id="booking-date" name="date" type="date" value="<%= form.date %>" required>
+            </div>
+            <div>
+              <label for="booking-city">City <span>(required for bookings)</span></label>
+              <div class="booking-select"><select id="booking-city" name="city">
+                <option value="">Choose a city</option>
+                <% for (const city of cities) { %><option <%= form.city === city ? 'selected' : '' %>><%= city %></option><% } %>
+              </select></div>
+            </div>
+            <div>
+              <label for="booking-start">Start time</label>
+              <input id="booking-start" name="start_time" type="time" value="<%= form.start_time %>" required>
+            </div>
+            <div>
+              <label for="booking-end">End time</label>
+              <input id="booking-end" name="end_time" type="time" value="<%= form.end_time %>" required>
+            </div>
+          </div>
+          <fieldset class="booking-client-fields" aria-describedby="booking-client-help">
+            <legend>Client details</legend>
+            <p id="booking-client-help">Client name and guest count are required for bookings.</p>
+            <div class="booking-form-fields booking-client-grid">
+              <div>
+                <label for="booking-client">Client name</label>
+                <input id="booking-client" name="client_name" value="<%= form.client_name %>" maxlength="100" autocomplete="off">
+              </div>
+              <div>
+                <label for="booking-party-size">Guests</label>
+                <div class="booking-select"><select id="booking-party-size" name="party_size">
+                  <option value="">Choose 1 to 6</option>
+                  <% for (let size = 1; size <= 6; size++) { %><option <%= Number(form.party_size) === size ? 'selected' : '' %>><%= size %></option><% } %>
+                </select></div>
+              </div>
+            </div>
+          </fieldset>
+          <div class="booking-slot-fields">
+            <label for="booking-label">Slot label <span>(optional)</span></label>
+            <input id="booking-label" name="label" value="<%= form.label %>" maxlength="100">
+          </div>
+          <div class="booking-actions">
+            <button class="button" type="submit"><%= entry ? 'Save changes' : 'Add entry' %></button>
+            <% if (entry) { %>
+              <a class="text-link" href="<%= dayUrl %>#booking-agenda">Cancel editing</a>
+              <a class="text-link booking-delete-link" href="<%= editUrl %>&amp;confirm=delete#booking-form">Delete entry</a>
+            <% } %>
+          </div>
+        </form>
+      <% } %>
+    </section>
+  </div>
+</section>
+<%- include('partials/footer') %>

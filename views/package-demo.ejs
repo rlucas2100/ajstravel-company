@@ -14,6 +14,9 @@
       <p><%= formatPounds(offer.perPersonPence) %> per person × <%= offer.quantity %> travellers</p>
     <% } %>
     <%- include('partials/add-to-basket', { offerId: offer.id, offerLabel: offer.title + ', ' + offer.label, compact: false }) %>
+    <% if (offer.enquirySubject) { %>
+      <p class="checkout-help"><a class="text-link" href="mailto:<%= email %>?subject=<%= encodeURIComponent(offer.enquirySubject) %>">Ask Antony about dates and prices</a></p>
+    <% } %>
     <% if (testLink) { %>
       <p>This package also has a standalone Stripe test checkout.</p>
       <a class="text-link" href="<%= testLink %>" rel="noreferrer">Open Stripe test checkout</a>

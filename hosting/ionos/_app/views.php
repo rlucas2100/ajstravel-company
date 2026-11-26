@@ -241,13 +241,14 @@ function dashboardPage(array $editor, array $posts, string $notice): void
           <div class="section-heading">
             <div><p class="eyebrow">Signed in as <?= e($editor['name']) ?></p><h1>Journal dashboard</h1></div>
             <form method="post" action="<?= url('admin/logout/') ?>">
-              <?php csrfInput(); ?><button class="button button-outline button-small" type="submit">Sign out</button>
+              <?php csrfInput(); ?><button class="button button-small dashboard-action dashboard-action-sign-out" type="submit">Sign out</button>
             </form>
           </div>
-          <div class="flex flex-wrap items-center gap-5">
-            <a class="button" href="<?= url('admin/posts/new/') ?>">Upload or write a post</a>
-            <a class="text-link" href="<?= url('journal/') ?>">View public journal</a>
-          </div>
+          <nav class="dashboard-actions" aria-label="Dashboard actions">
+            <a class="button dashboard-action dashboard-action-calendar" href="<?= url('admin/bookings/') ?>"><span class="dashboard-calendar-icon" aria-hidden="true"></span>Tour calendar</a>
+            <a class="button dashboard-action dashboard-action-post" href="<?= url('admin/posts/new/') ?>">Upload or write a post</a>
+            <a class="button dashboard-action dashboard-action-journal" href="<?= url('journal/') ?>">View public journal</a>
+          </nav>
           <?php if ($notice !== ''): ?><p class="form-notice" role="status"><?= e($notice) ?></p><?php endif; ?>
           <div class="manage-list">
             <h2>Your posts</h2>
@@ -260,6 +261,7 @@ function dashboardPage(array $editor, array $posts, string $notice): void
             <?php endforeach; ?>
           </div>
         </section>
+        <script src="<?= url('admin-actions.js') ?>" defer></script>
         <?php
     });
 }

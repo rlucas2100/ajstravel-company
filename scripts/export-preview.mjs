@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ejs from 'ejs'
 import { certificates, email, faqs, journalFilters, officialSite, services, social, starterArticle } from '../lib/content.mjs'
-import { basketPages, demoOffers, formatPounds, groupTrips, loadTestLinks, planningPackages, ukCities } from '../lib/packages.mjs'
+import { basketPages, demoOffers, formatPounds, groupTrips, loadTestLinks, luxuryCities, luxuryTiers, planningPackages, ukCities } from '../lib/packages.mjs'
 
 const project = fileURLToPath(new URL('..', import.meta.url))
 const hosted = process.argv[2] === '--ionos'
@@ -18,7 +18,7 @@ const testLinks = await loadTestLinks()
 const pages = [
   { url: '/', directory: '', view: 'home', data: { title: 'Accessible travel, at your pace', posts: [starterArticle] } },
   { url: '/experience', directory: 'experience/', view: 'experience', data: { title: 'Experience and qualifications' } },
-  { url: '/services', directory: 'services/', view: 'services', data: { title: 'Services and packages', groupTrips, planningPackages, ukCities, formatPounds } },
+  { url: '/services', directory: 'services/', view: 'services', data: { title: 'Services and packages', groupTrips, luxuryCities, luxuryTiers, planningPackages, ukCities, formatPounds } },
   ...demoOffers.map((offer) => ({
     url: `/services/demo/${offer.id}`,
     directory: `services/demo/${offer.id}/`,
@@ -62,6 +62,7 @@ if (hosted) {
   const rules = join(output, '.htaccess')
   await writeFile(rules, (await readFile(rules, 'utf8')).replace('%%AJ_BASE%%', prefix))
   await copyFile(join(project, 'public', 'editor.js'), join(output, 'editor.js'))
+  await copyFile(join(project, 'public', 'admin-actions.js'), join(output, 'admin-actions.js'))
 }
 for (const folder of ['assets', 'fonts']) {
   await cp(join(project, 'public', folder), join(output, folder), { recursive: true })
@@ -97,6 +98,8 @@ if (hosted) {
     await writeFile(join(app, name + '.html'), previewLinks(html))
   }
   await writeFile(join(app, 'starter.json'), JSON.stringify(starterArticle))
+  await copyFile(join(project, 'lib', 'bookings.sql'), join(app, 'bookings.sql'))
+  await writeFile(join(app, 'booking-cities.json'), JSON.stringify(luxuryCities.map(({ name }) => name)))
   await writeFile(join(app, 'config.php'), `<?php\nconst AJ_BASE = '${prefix}';\nconst AJ_DATA_NAME = '${slug}-journal-data';\n`)
 }
 console.log(`${hosted ? 'IONOS journal' : 'Portfolio preview'} exported to ${output}`)

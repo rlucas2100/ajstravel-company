@@ -3,9 +3,10 @@
   <div class="wrap packages-intro-grid">
     <div>
       <h1>Services &amp; packages</h1>
-      <p>Explore London, Edinburgh, Cardiff and Belfast with Antony Buckley, or get help planning an accessible trip elsewhere in the UK.</p>
+      <p>Explore a UK city with Antony Buckley, choose a private luxury experience, or get help planning an accessible trip.</p>
       <div class="flex flex-wrap items-center gap-4">
-        <a class="button" href="#uk-tours">Explore UK tours</a>
+        <a class="button" href="#luxury-tours">Explore luxury tours</a>
+        <a class="text-link" href="#uk-tours">UK city tours</a>
         <a class="text-link" href="#planning">Planning &amp; personal development</a>
       </div>
     </div>
@@ -21,6 +22,62 @@
     <span>The demo checkout takes no payment. Contact Antony to discuss dates and get a quote.</span>
   </div>
 </div>
+<section id="luxury-tours" class="package-section luxury-section" aria-labelledby="luxury-heading">
+  <div class="wrap">
+    <div class="section-heading">
+      <div><h2 id="luxury-heading">Private luxury tours</h2></div>
+      <p>Spend time with Antony one-to-one or bring one guest. Choose from <%= new Intl.ListFormat('en-GB').format(luxuryCities.map((city) => city.name)) %>.</p>
+    </div>
+    <div class="luxury-grid">
+      <% for (const tier of luxuryTiers) { %>
+        <article class="package-card luxury-card">
+          <header class="package-card-header">
+            <h3><%= tier.title %></h3>
+            <p class="luxury-duration"><%= tier.duration %> with Antony</p>
+            <p><%= tier.description %></p>
+            <ul class="luxury-features">
+              <% for (const feature of tier.features) { %><li><%= feature %></li><% } %>
+            </ul>
+          </header>
+          <div class="luxury-prices">
+            <p class="luxury-price-label">Example tour totals</p>
+            <dl>
+              <% for (const offer of tier.options) { %>
+                <div>
+                  <dt><%= offer.label %> <span><%= offer.quantity === 1 ? '1 guest' : '2 guests' %></span></dt>
+                  <dd><%= formatPounds(offer.amountPence) %></dd>
+                </div>
+              <% } %>
+            </dl>
+            <details class="luxury-destinations">
+              <summary>Choose a city<span class="sr-only"> for the <%= tier.title %> tour</span></summary>
+              <p>Try the demo checkout.</p>
+              <ul role="list">
+                <% for (const city of tier.destinations) { %>
+                  <li>
+                    <strong><%= city.name %></strong>
+                    <div>
+                      <% for (const offer of city.options) { %>
+                        <a class="text-link" href="/services/demo/<%= offer.id %>"><%= offer.quantity === 1 ? 'Solo' : 'Duo' %><span class="sr-only"> <%= tier.title %> tour in <%= city.name %>, demo checkout</span></a>
+                      <% } %>
+                    </div>
+                  </li>
+                <% } %>
+              </ul>
+            </details>
+          </div>
+        </article>
+      <% } %>
+    </div>
+    <div class="package-support luxury-support">
+      <div>
+        <h3>Plan your tour with Antony</h3>
+        <p>Every tier includes a conversation about your pace, access requirements and breaks. Antony will discuss step-free options and quieter stops with you. Example prices cover planning and guiding. Meals, tickets and transport are quoted separately when needed.</p>
+      </div>
+      <a class="button" href="mailto:<%= email %>?subject=Private%20luxury%20tour%20enquiry">Ask about dates and prices</a>
+    </div>
+  </div>
+</section>
 <section id="uk-tours" class="wrap package-section" aria-labelledby="uk-tour-heading">
   <div class="section-heading">
     <h2 id="uk-tour-heading">UK city tours &amp; activities</h2>
