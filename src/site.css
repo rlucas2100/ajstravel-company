@@ -360,6 +360,23 @@
   position: relative; flex: 0 0 auto; inline-size: 1.05rem; block-size: 1rem; border: 2px solid; border-radius: 3px;
 }
 .dashboard-calendar-icon::before { content: ""; position: absolute; inset: .2rem 0 auto; border-block-start: 2px solid; }
+
+.customer-sign-in { max-width: 38rem; }
+.customer-shell .section-heading p { overflow-wrap: anywhere; }
+.customer-account-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.customer-account-grid h2 { margin-bottom: .65rem; }
+.customer-account-grid > section > p { margin-block: .6rem; }
+.customer-slot { margin-top: .8rem; border: 1px solid #778d7f; border-radius: 8px; }
+.customer-slot > summary { padding: .7rem .85rem; overflow-wrap: anywhere; }
+.customer-slot > summary:hover { background: var(--sage); }
+.customer-slot > .form-panel { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; }
+.customer-request-fields { display: flex; flex-wrap: wrap; gap: .65rem; margin-block: .4rem 1rem; }
+.customer-request-fields > div { flex: 1 1 9rem; }
+.customer-request-fields select { width: 100%; min-height: 2.75rem; padding: .4rem .6rem; border: 1px solid #778d7f; border-radius: 5px; background: #fff; }
+.customer-request-list > li { padding-block: .7rem; border-top: 1px solid var(--line); }
+.customer-request-list h3 { font-size: 1.5rem; margin-bottom: .3rem; }
+.customer-request-list .booking-status { margin-top: .35rem; }
+.customer-privacy { margin-block: .65rem; }
 .login-shell { max-width: 530px; }
 .form-panel { border: 1px solid var(--line); background: var(--white); border-radius: 11px; padding: clamp(1.05rem, 3.5vw, 2rem); margin-top: 1.3rem; }
 .form-panel label { font-weight: 750; display: block; margin-bottom: .35rem; }
@@ -512,6 +529,7 @@
   .contact-box, .footer-grid, .compact-cta { align-items: flex-start; flex-direction: column; }
   .contact-box { border-top-right-radius: 43px; }
   .booking-detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .customer-account-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 460px) {

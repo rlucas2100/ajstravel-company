@@ -2,4 +2,4 @@ DirectoryIndex index.php index.html
 Options -Indexes
 RewriteEngine On
 RewriteRule ^_app(?:/|$) - [F,END]
-RewriteRule ^(?:journal|admin|media)(?:/|$) %%AJ_BASE%%index.php [END]
+RewriteRule ^(?:journal|admin|media|account)(?:/|$) %%AJ_BASE%%index.php [END]

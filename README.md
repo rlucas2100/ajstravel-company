@@ -66,7 +66,24 @@ Upload the generated `invites.json` to `/antony-journal-data/` alongside the dat
 
 Sign in with an existing editor account and choose **Tour bookings** from the dashboard. Both authorised editors can manage the same calendar. Select a day to view its agenda, then add a booking for 1–6 guests, mark time as available, or block time as unavailable. Use **Edit** to change an entry or turn an available slot into a booking. The calendar uses UK local times and checks for overlaps across all cities.
 
-Client names appear only in the editor calendar. The calendar shares the site's private SQLite database and is included in its existing database backups. On IONOS the booking table is created the first time an editor opens the calendar.
+Client names are visible to authorised editors. The calendar shares the site's private SQLite database and is included in its existing database backups. On IONOS the booking table is created the first time an editor opens the calendar or a customer views availability.
+
+## Customer accounts and booking requests on IONOS
+
+Customers sign in with an email link that works once and expires after 30 minutes. They see future slots marked **Available** and their own request history. Antony and Ryan can review requests under **Booking requests** in the editor dashboard. Approving a current request books the exact slot. Declining leaves the calendar unchanged. Customers receive an email with the decision. An approval remains recorded if the mail transport rejects the email, and the editor sees a delivery warning.
+
+For a local preview, use PHP with PDO SQLite and mbstring. Run these PowerShell commands from the repository root.
+
+```powershell
+npm run build
+node scripts/export-preview.mjs --ionos antony-verify-7d43a21c
+$env:AJ_CUSTOMER_PREVIEW_ORIGIN = 'http://127.0.0.1:3001'
+php -S 127.0.0.1:3001 -t dist scripts/preview-ionos.php
+```
+
+Open `http://127.0.0.1:3001/antony-verify-7d43a21c/` and choose **Customer account** in the footer. Use a test address and open the captured confirmation link from `antony-verify-7d43a21c-journal-data/customer-mail-preview/`. The preview uses a separate database and captures the confirmation and decision emails locally.
+
+Production customer accounts stay disabled until a private `customer-accounts.json` file is present in the site's journal data directory. Use `origin` for the permanent HTTPS origin without a path, `from` for a sender address accepted by the IONOS contract, and `privacy_url` for the published privacy notice. The site adds the deployment path to the configured origin when generating email links. Verify mailbox delivery with the final sender and domain before opening signup to the public.
 
 ## Services and basket demo
 

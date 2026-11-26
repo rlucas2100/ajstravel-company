@@ -18,6 +18,7 @@ const testLinks = await loadTestLinks()
 const pages = [
   { url: '/', directory: '', view: 'home', data: { title: 'Accessible travel, at your pace', posts: [starterArticle] } },
   { url: '/experience', directory: 'experience/', view: 'experience', data: { title: 'Experience and qualifications' } },
+  { url: '/cookies', directory: 'cookies/', view: 'cookies', data: { title: 'Cookies and browser storage' } },
   { url: '/services', directory: 'services/', view: 'services', data: { title: 'Services and packages', groupTrips, luxuryCities, luxuryTiers, planningPackages, ukCities, formatPounds } },
   ...demoOffers.map((offer) => ({
     url: `/services/demo/${offer.id}`,
@@ -73,7 +74,7 @@ await writeFile(join(output, 'site.css'), css.replace(/url\((["']?)\/fonts\//g, 
 const assetsRevision = createHash('sha256').update(css).update(basketScript).digest('hex').slice(0, 12)
 const templateData = {
   email, social, certificates, services, faqs, officialSite,
-  admin: null, portfolioPreview: !hosted, noIndex: true, assetsRevision,
+  admin: null, portfolioPreview: !hosted, ionosExport: hosted, noIndex: true, assetsRevision,
 }
 for (const { url, directory, view, data } of pages) {
   if (hosted && url.startsWith('/journal')) continue

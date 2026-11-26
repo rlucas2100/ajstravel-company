@@ -29,7 +29,27 @@ function page(string $title, callable $body, bool $journal = false): void
     $header = $journal ? 'journal-header.html' : 'header.html';
     echo str_replace('%%PAGE_TITLE%%', e($title), file_get_contents(__DIR__ . '/' . $header));
     $body();
-    readfile(__DIR__ . '/footer.html');
+    echo customerFooterLink(file_get_contents(__DIR__ . '/footer.html'));
+}
+
+function customerFeatureEnabled(): bool
+{
+    require_once __DIR__ . '/customer-mail.php';
+    try {
+        return customerSettings() !== null;
+    } catch (Throwable) {
+        error_log('AJ customer: account configuration is invalid.');
+        return false;
+    }
+}
+
+function customerFooterLink(string $html): string
+{
+    $marker = '<!-- AJ_CUSTOMER_ACCOUNT_LINK -->';
+    if (!str_contains($html, $marker) || !customerFeatureEnabled()) {
+        return $html;
+    }
+    return str_replace($marker, '<a href="' . url('account/') . '">Customer account</a>', $html);
 }
 
 function problem(string $title, string $detail, int $status): void
@@ -113,7 +133,7 @@ function homePage(array $posts): void
         postCard($post);
     }
     $cards = ob_get_clean();
-    echo str_replace('<!-- AJ_JOURNAL_CARDS -->', $cards, file_get_contents(__DIR__ . '/home.html'));
+    echo customerFooterLink(str_replace('<!-- AJ_JOURNAL_CARDS -->', $cards, file_get_contents(__DIR__ . '/home.html')));
 }
 
 function journalPage(array $posts, string $filter, ?array $editor): void
@@ -246,6 +266,7 @@ function dashboardPage(array $editor, array $posts, string $notice): void
           </div>
           <nav class="dashboard-actions" aria-label="Dashboard actions">
             <a class="button dashboard-action dashboard-action-calendar" href="<?= url('admin/bookings/') ?>"><span class="dashboard-calendar-icon" aria-hidden="true"></span>Tour calendar</a>
+            <?php if (customerFeatureEnabled()): ?><a class="button button-outline" href="<?= url('admin/booking-requests/') ?>">Booking requests</a><?php endif; ?>
             <a class="button dashboard-action dashboard-action-post" href="<?= url('admin/posts/new/') ?>">Upload or write a post</a>
             <a class="button dashboard-action dashboard-action-journal" href="<?= url('journal/') ?>">View public journal</a>
           </nav>

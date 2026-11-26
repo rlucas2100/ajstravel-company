@@ -1,0 +1,21 @@
+<%- include('partials/header') %>
+<article class="section wrap post">
+  <header><h1>Cookies and browser storage</h1></header>
+  <div class="mt-8 space-y-6">
+    <section>
+      <h2 class="mb-2 text-3xl">Basket</h2>
+      <p>The demo basket uses your browser’s local storage to remember selected packages and quantities. The basket stays in this browser until you remove the items, finish the demo checkout, or clear the site’s data.</p>
+    </section>
+    <% if (!locals.portfolioPreview) { %>
+      <section>
+        <h2 class="mb-2 text-3xl">Sign-in and form security</h2>
+        <p>The editor area uses a cookie to keep you signed in and help secure forms. <% if (locals.ionosExport) { %>The customer account area also uses its own session cookie when accounts are available. <% } %>Signing out ends the session. Sign-in expires after 12 hours.</p>
+      </section>
+    <% } %>
+    <section>
+      <h2 class="mb-2 text-3xl">Manage storage</h2>
+      <p>Your browser settings let you clear or block this site’s data. Blocking it can prevent the basket or sign-in features from working.</p>
+    </section>
+  </div>
+</article>
+<%- include('partials/footer') %>

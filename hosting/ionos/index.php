@@ -36,13 +36,22 @@ function dispatch(): void
     }
 
     $db = journalDatabase();
+    $submit = $method === 'POST';
+    if ($route === 'account' || str_starts_with($route, 'account/')) {
+        $settings = loadCustomerFeature($db);
+        if ($settings) {
+            customerRoutes($db, $route, $submit, $settings);
+        } else {
+            problem('Page not found', 'The page you’re looking for could not be found.', 404);
+        }
+        return;
+    }
     $adminPage = $route === 'admin' || str_starts_with($route, 'admin/');
     $editor = null;
     if ($adminPage || isset($_COOKIE[AJ_SESSION_NAME])) {
         startEditorSession();
         $editor = activeEditor($db);
     }
-    $submit = $method === 'POST';
     if ($adminPage) {
         editorRequest($db, $route, $editor, $submit);
         return;
@@ -138,6 +147,20 @@ function editorRequest(PDO $db, string $route, ?array $editor, bool $submit): vo
         bookingRequest($db, $editor, $submit);
         return;
     }
+    if ($route === 'admin/booking-requests') {
+        $settings = loadCustomerFeature($db);
+        if ($settings) {
+            require_once __DIR__ . '/_app/bookings.php';
+            require_once __DIR__ . '/_app/customer-requests.php';
+            require_once __DIR__ . '/_app/customer-request-review.php';
+            initializeBookings($db);
+            initializeCustomerRequests($db);
+            customerRequestReview($db, $settings, $submit);
+        } else {
+            problem('Page not found', 'The page you’re looking for could not be found.', 404);
+        }
+        return;
+    }
     if (preg_match('#^admin/posts/(new|[a-f0-9]{32})$#D', $route, $match)) {
         $post = $match[1] === 'new' ? null : postById($db, $match[1]);
         if ($post === false) {
@@ -162,6 +185,19 @@ function editorRequest(PDO $db, string $route, ?array $editor, bool $submit): vo
         return;
     }
     problem('Page not found', 'The page you’re looking for could not be found.', 404);
+}
+
+function loadCustomerFeature(PDO $db): ?array
+{
+    require_once __DIR__ . '/_app/customer-mail.php';
+    $settings = customerSettings();
+    if ($settings !== null) {
+        require_once __DIR__ . '/_app/customer-store.php';
+        require_once __DIR__ . '/_app/customer-view.php';
+        require_once __DIR__ . '/_app/customer.php';
+        initializeCustomerStore($db);
+    }
+    return $settings;
 }
 
 function bookingRequest(PDO $db, array $editor, bool $submit): void

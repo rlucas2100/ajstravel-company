@@ -61,6 +61,7 @@ app.get('/', (_req, res) => {
   res.render('home', { title: 'Accessible travel, at your pace', posts })
 })
 app.get('/experience', (_req, res) => res.render('experience', { title: 'Experience and qualifications' }))
+app.get('/cookies', (_req, res) => res.render('cookies', { title: 'Cookies and browser storage' }))
 app.get('/services', (_req, res) => {
   res.render('services', { title: 'Services and packages', groupTrips, luxuryCities, luxuryTiers, planningPackages, ukCities, formatPounds })
 })

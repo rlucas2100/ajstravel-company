@@ -15,6 +15,8 @@
     <div class="wrap footer-bottom">
       <span>© <%= new Date().getFullYear() %> AJ’s Travel &amp; Developmental Services</span>
       <span>Website by <a href="https://github.com/rlucas2100">Ryan Lucas</a></span>
+      <a href="/cookies">Cookies and browser storage</a>
+      <% if (locals.ionosExport) { %><!-- AJ_CUSTOMER_ACCOUNT_LINK --><% } %>
       <% if (!locals.portfolioPreview) { %>
         <a href="<%= admin ? '/admin' : '/admin/login' %>"><%= admin ? 'Dashboard' : 'Editor sign in' %></a>
       <% } %>
